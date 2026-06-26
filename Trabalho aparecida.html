@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juan Games</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root { --primary: #6366f1; --accent: #a5b4fc; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        header {
+            background: rgba(15, 23, 42, 0.98);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 3px solid var(--primary);
+        }
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #6366f1, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; border: 3px solid #a5b4fc;
+        }
+
+        main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+        .hero { text-align: center; padding: 40px 20px; margin-bottom: 30px; }
+        .hero h1 { font-size: 2.8rem; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        .stat-card {
+            background: rgba(30,41,55,0.9);
+            padding: 18px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        .stat-card h3 { font-size: 2.2rem; color: var(--accent); }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .game-card {
+            background: #1e2937;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .game-card:hover { transform: translateY(-10px); }
+        .game-card img { width: 100%; height: 160px; object-fit: cover; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .canvas-container {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        canvas { border: 4px solid #64748b; border-radius: 12px; max-width: 100%; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🎮 Juan Games</div>
+        <div class="user-info" id="userInfo">
+            <div class="avatar">👤</div>
+            <span id="userName">Você</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- HOME -->
+        <div id="home" class="section active">
+            <div class="hero">
+                <h1>Bem-vindo ao Juan Games!</h1>
+                <p>Jogue • Compita • Suba no Ranking</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card"><h3>12</h3><p>Jogos</p></div>
+                <div class="stat-card"><h3 id="bestScore">890</h3><p>Melhor Score</p></div>
+                <div class="stat-card"><h3>3º</h3><p>Ranking</p></div>
+            </div>
+
+            <h2 style="margin:25px 0 15px;">Escolha um jogo</h2>
+            <div class="game-grid">
+                <div class="game-card" onclick="startGame('snake')">
+                    <img src="https://picsum.photos/id/1015/600/300" alt="Cobrinha">
+                    <div style="padding:18px;">
+                        <h3>🐍 Cobrinha</h3>
+                        <button>Jogar</button>
+                    </div>
+                </div>
+                <div class="game-card" onclick="startGame('memory')">
+                    <img src="https://picsum.photos/id/201/600/300" alt="Memória">
+                    <div style="padding:18px;">
+                        <h3>🧠 Jogo da Memória</h3>
+                        <button>Jogar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COBRINHA -->
+        <div id="snakeGame" class="section">
+            <h2>🐍 Cobrinha</h2>
+            <div style="text-align:center;">
+                <p>Pontos: <span id="snakeScore" style="font-size:1.6rem;color:#22c55e;">0</span></p>
+                <div class="canvas-container">
+                    <canvas id="snakeCanvas" width="360" height="360"></canvas>
+                </div>
+                <button onclick="endSnakeGame()">Finalizar Jogo</button>
+                <button onclick="restartSnake()">Reiniciar</button>
+            </div>
+        </div>
+
+        <!-- MEMÓRIA -->
+        <div id="memoryGame" class="section">
+            <h2>🧠 Jogo da Memória</h2>
+            <div style="text-align:center;">
+                <p>Tentativas: <span id="memoryAttempts">0</span> | Tempo: <span id="memoryTime">0</span>s</p>
+                <div id="memoryBoard" style="display:grid; grid-template-columns: repeat(4, 78px); gap:10px; margin:20px auto; justify-content:center;"></div>
+                <button onclick="endMemoryGame()">Finalizar Jogo</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentUser = { name: "Você" };
+        let snake = {interval:null, score:0, body:[{x:9,y:9}], food:{x:15,y:15}, dx:1, dy:0};
+        let memory = {cards:[], flipped:[], matched:0, attempts:0, time:0, timer:null};
+        const emojis = ['🍎','🍌','🍒','🍇','🍉','🍓','🥝','🍊'];
+
+        function startGame(game) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            if (game === 'snake') {
+                document.getElementById('snakeGame').classList.add('active');
+                initSnake();
+            } else {
+                document.getElementById('memoryGame').classList.add('active');
+                initMemory();
+            }
+        }
+
+        // ================== COBRINHA ==================
+        function initSnake() {
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            snake.score = 0;
+            snake.body = [{x:9,y:9}];
+            snake.food = {x:15,y:15};
+            snake.dx = 1; snake.dy = 0;
+            document.getElementById('snakeScore').textContent = '0';
+
+            if (snake.interval) clearInterval(snake.interval);
+            snake.interval = setInterval(() => {
+                const head = {x: snake.body[0].x + snake.dx, y: snake.body[0].y + snake.dy};
+
+                if (head.x < 0 || head.x > 17 || head.y < 0 || head.y > 17 || snake.body.some(s => s.x === head.x && s.y === head.y)) {
+                    endSnakeGame();
+                    return;
+                }
+
+                snake.body.unshift(head);
+                if (head.x === snake.food.x && head.y === snake.food.y) {
+                    snake.score += 10;
+                    document.getElementById('snakeScore').textContent = snake.score;
+                    snake.food = {x: Math.floor(Math.random()*18), y: Math.floor(Math.random()*18)};
+                } else snake.body.pop();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0,0,360,360);
+                ctx.fillStyle = '#22c55e';
+                snake.body.forEach(s => ctx.fillRect(s.x*20, s.y*20, 20, 20));
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(snake.food.x*20, snake.food.y*20, 20, 20);
+            }, 130);
+        }
+
+        function endSnakeGame() {
+            if (snake.interval) clearInterval(snake.interval);
+            alert(`Game Over! Pontuação final: ${snake.score}`);
+            document.getElementById('snakeGame').classList.remove('active');
+            document.getElementById('home').classList.add('active');
+        }
+
+        function restartSnake() {
+            endSnakeGame();
+            setTimeout(() => startGame('snake'), 300);
+        }
+
+        // ================== MEMÓRIA ==================
+        function initMemory() {
+            memory.cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            memory.flipped = [];
+            memory.matched = 0;
+            memory.attempts = 0;
+            memory.time = 0;
+
+            document.getElementById('memoryAttempts').textContent = '0';
+            document.getElementById('memoryTime').textContent = '0';
+
+            const board = document.getElementById('memoryBoard');
+            board.innerHTML = '';
+
+            memory.cards.forEach((emoji, i) => {
+                const card = document.createElement('div');
+                card.style = `width:78px;height:78px;background:#334155;border-radius:10px;font-size:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;`;
+                card.dataset.index = i;
+                card.onclick = () => flipCard(card, i);
+                board.appendChild(card);
+            });
+
+            if (memory.timer) clearInterval(memory.timer);
+            memory.timer = setInterval(() => {
+                memory.time++;
+                document.getElementById('memoryTime').textContent = memory.time;
+            }, 1000);
+        }
+
+        function flipCard(card, index) {
+            if (memory.flipped.length === 2 || card.classList.contains('matched')) return;
+            card.textContent = memory.cards[index];
+            card.style.background = '#1e2937';
+            memory.flipped.push(card);
+
+            if (memory.flipped.length === 2) {
+                memory.attempts++;
+                document.getElementById('memoryAttempts').textContent = memory.attempts;
+                setTimeout(() => {
+                    const [c1, c2] = memory.flipped;
+                    if (c1.textContent === c2.textContent) {
+                        c1.classList.add('matched');
+                        c2.classList.add('matched');
+                        memory.matched += 2;
+                        if (memory.matched === 16) endMemoryGame();
+                    } else {
+                        c1.textContent = ''; c2.textContent = '';
+                        c1.style.background = '#334155';
+                        c2.style.background = '#334155';
+                    }
+                    memory.flipped = [];
+                }, 650);
+            }
+        }
+
+        function endMemoryGame() {
+            if (memory.timer) clearInterval(memory.timer);
+            alert(`Parabéns!\nTempo: ${memory.time}s\nTentativas: ${memory.attempts}`);
+            document.getElementById('memoryGame').classList.remove('active');
+            document.getElementById('home').classList.add('active');
+        }
+
+        // Controles do teclado
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('snakeGame').classList.contains('active')) return;
+            switch(e.key) {
+                case 'ArrowUp': if(snake.dy !== 1){snake.dx=0; snake.dy=-1;} break;
+                case 'ArrowDown': if(snake.dy !== -1){snake.dx=0; snake.dy=1;} break;
+                case 'ArrowLeft': if(snake.dx !== 1){snake.dx=-1; snake.dy=0;} break;
+                case 'ArrowRight': if(snake.dx !== -1){snake.dx=1; snake.dy=0;} break;
+            }
+        });
+    </script>
+</body>
+</html>
